@@ -11,13 +11,14 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Path = System.IO.Path;
 
 
 namespace WpfApp1
 {
     public partial class MainWindow : Window
     {
-       List<string> danhSachVanBanDaThem = new List<string>();
+        List<string> danhSachVanBanDaThem = new List<string>();
         public static HashSet<string> ChiaTu(string text, int n)
         {
             var soChu = new HashSet<string>();
@@ -64,10 +65,10 @@ namespace WpfApp1
         }
         private void BtnCheck_Click(object sender, RoutedEventArgs e)
         {
-           
-            string vanBan2 =new TextRange(txtVanBan2.Document.ContentStart,txtVanBan2.Document.ContentEnd).Text;
 
-            if ( string.IsNullOrWhiteSpace(vanBan2))//kiểm tra xem văn bản đã được nhập chưa
+            string vanBan2 = new TextRange(txtVanBan2.Document.ContentStart, txtVanBan2.Document.ContentEnd).Text;
+
+            if (string.IsNullOrWhiteSpace(vanBan2))//kiểm tra xem văn bản đã được nhập chưa
             {
                 MessageBox.Show("Vui lòng nhập đầy đủ văn bản để có thể kiểm tra!!!", "Cảnh Báo", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
@@ -81,7 +82,7 @@ namespace WpfApp1
 
             for (int i = 0; i < danhSachVanBanDaThem.Count; i++)
             {
-                double diem = TinhTuongDong( danhSachVanBanDaThem[i], vanBan2, n);
+                double diem = TinhTuongDong(danhSachVanBanDaThem[i], vanBan2, n);
 
                 if (diem > max)
                 {
@@ -94,57 +95,57 @@ namespace WpfApp1
 
             string vanBanTuongDongCaoNhat = danhSachVanBanDaThem[viTri];
 
-            double tyLe= TinhTuongDong (vanBanTuongDongCaoNhat, vanBan2,n);
+            double tyLe = TinhTuongDong(vanBanTuongDongCaoNhat, vanBan2, n);
             txtDiem.Text = $"{tyLe:F2}%";
             if (tyLe > 0 && tyLe < 15)
             {
                 MessageBox.Show("Tỷ lệ tương đồng thấp !");
             }
-            else if (tyLe >= 15 && tyLe < 30) 
+            else if (tyLe >= 15 && tyLe < 30)
             {
                 MessageBox.Show("Tỷ lệ tương đồng trung bình !");
             }
-            else if(tyLe >= 30 && tyLe <= 100)
+            else if (tyLe >= 30 && tyLe <= 100)
             {
                 MessageBox.Show("Tỷ lệ tương đồng cao !");
             }
 
-            HashSet<string> ban1= ChiaTu(vanBanTuongDongCaoNhat, n); // tim cac n-gram giong nhau
-            HashSet<string> ban2=ChiaTu(vanBan2, n);
+            HashSet<string> ban1 = ChiaTu(vanBanTuongDongCaoNhat, n); // tim cac n-gram giong nhau
+            HashSet<string> ban2 = ChiaTu(vanBan2, n);
 
             HashSet<string> tapChung = new HashSet<string>(ban1);
-                tapChung.Intersect(ban2); // dua vao 1 ds moi
+            tapChung.Intersect(ban2); // dua vao 1 ds moi
 
             txtVanBan1.Document.Blocks.Clear();
             txtKetQua.Document.Blocks.Clear();
 
             ToMau(txtVanBan1, vanBanTuongDongCaoNhat, n, tapChung, vanBanTuongDongCaoNhat, viTri + 1);
-            ToMau(txtKetQua, vanBan2, n,tapChung, vanBanTuongDongCaoNhat, viTri + 1);
+            ToMau(txtKetQua, vanBan2, n, tapChung, vanBanTuongDongCaoNhat, viTri + 1);
 
             hienKetLuan(tyLe);
-           
+
         }
         private double TinhTuongDong(string vanBan1, string vanBan2, int n)
         {
-             HashSet<string> vb1 = ChiaTu(vanBan1, n);
-             HashSet<string> vb2 = ChiaTu(vanBan2, n);
+            HashSet<string> vb1 = ChiaTu(vanBan1, n);
+            HashSet<string> vb2 = ChiaTu(vanBan2, n);
 
             if (vb1.Count == 0 && vb2.Count == 0)
                 return 00.0;
 
             int giongNhau = vb1.Intersect(vb2).Count();
-            int khachNhau=vb1.Union(vb2).Count();
+            int khachNhau = vb1.Union(vb2).Count();
 
             return (double)giongNhau / khachNhau * 100;
         }
 
-        private void ToMau(RichTextBox rtb, string vanBan,int n, HashSet<string> tapChung, string tenFile, int soThuTu)
+        private void ToMau(RichTextBox rtb, string vanBan, int n, HashSet<string> tapChung, string tenFile, int soThuTu)
         {
-          new TextRange(rtb.Document.ContentStart, rtb.Document.ContentEnd).ApplyPropertyValue(TextElement.BackgroundProperty, Brushes.Transparent); // xoa nen mau da kiem tra lan truoc
+            new TextRange(rtb.Document.ContentStart, rtb.Document.ContentEnd).ApplyPropertyValue(TextElement.BackgroundProperty, Brushes.Transparent); // xoa nen mau da kiem tra lan truoc
 
             var demTu = Regex.Matches(vanBan, @"\w+").Cast<Match>().ToList();//tach tung tu
 
-            HashSet<int> viTriHienTai= new HashSet<int>();// vi tri to mau
+            HashSet<int> viTriHienTai = new HashSet<int>();// vi tri to mau
 
             for (int i = 0; i <= demTu.Count - n; i++)
             {
@@ -158,29 +159,29 @@ namespace WpfApp1
                 }
             }
             //hien thi van ban 
-            Paragraph tieuDe= new Paragraph();
-            
+            Paragraph tieuDe = new Paragraph();
+
             tieuDe.Inlines.Add(new Run("VĂN BẢN " + soThuTu + " : ")
             {
                 //FontWeight = FontWeights.Black, Foreground= Brushes.Yellow
 
-            });             
+            });
             rtb.Document.Blocks.Add(tieuDe);
 
             Paragraph p = new Paragraph(); // tao van ban 
-           
-            int viTri=0;
 
-            for(int i=0;i < demTu.Count;i++) //duyet tung cum n-gram
+            int viTri = 0;
+
+            for (int i = 0; i < demTu.Count; i++) //duyet tung cum n-gram
             {
-                Match m= demTu[i];
+                Match m = demTu[i];
 
                 if (m.Index > viTri)// gu lai khoang trang va dau 
                 {
-                   p.Inlines.Add(new Run(vanBan.Substring(viTri, m.Index-viTri)));
+                    p.Inlines.Add(new Run(vanBan.Substring(viTri, m.Index - viTri)));
                 }
 
-                Run run=new Run(m.Value);
+                Run run = new Run(m.Value);
 
                 if (viTriHienTai.Contains(i)) //cum n-gram giong nhau thi to vang
                 {
@@ -193,7 +194,7 @@ namespace WpfApp1
 
             if (viTri < vanBan.Length) // nhung phan con lai cua van ban 
                 p.Inlines.Add(new Run(vanBan.Substring(viTri)));
-            
+
 
             rtb.Document.Blocks.Add(p);
 
@@ -212,7 +213,7 @@ namespace WpfApp1
 
                     if (offset >= dem && offset <= dem + run.Length)
                     {
-                        return p.GetPositionAtOffset(offset - dem,LogicalDirection.Forward);
+                        return p.GetPositionAtOffset(offset - dem, LogicalDirection.Forward);
                     }
                     dem += run.Length;
                 }
@@ -227,7 +228,7 @@ namespace WpfApp1
 
         private void txtVanBan2_TextChanged(object sender, TextChangedEventArgs e)
         {
-            txtDiem.Text= new TextRange(txtVanBan2.Document.ContentStart, txtVanBan2.Document.ContentEnd).Text;  
+            txtDiem.Text = new TextRange(txtVanBan2.Document.ContentStart, txtVanBan2.Document.ContentEnd).Text;
         }
         private void hienKetLuan(double tyLe)
         {
@@ -243,24 +244,29 @@ namespace WpfApp1
         {
             if (txtbox == txtVanBan1)
             {
-                string thuMuc = @"C:\DanhSachVanBan";
+                string thuMucDanhSach = timThuMucDanhSach();
+                string thuMuc = Path.Combine(thuMucDanhSach, "Danh sách văn bản gốc");//gọi hàm tìm thư mục để tìm thư mục danh sách chứa văn bản gốc
+                //string thuMuc = @"C:\DanhSachVanBan";
 
-                danhSachVanBanDaThem.Clear();
+                //danhSachVanBanDaThem.Clear();
 
-                List<string> danhSachTenFile= new List<string>();
-                List<string> danhSachDuongDan = new List<string>();
+                //List<string> danhSachTenFile= new List<string>();
+                //List<string> danhSachDuongDan = new List<string>();
 
-                txtVanBan1.Document.Blocks.Clear();
+                //txtVanBan1.Document.Blocks.Clear();
 
                 if (!Directory.Exists(thuMuc))
                 {
                     MessageBox.Show("Thư mục không tồn tại!");
                     return;
                 }
-
+                danhSachVanBanDaThem.Clear();
+                List<string> danhSachTenFile = new List<string>();
+                List<string> danhSachDuongDan = new List<string>();
+                txtVanBan1.Document.Blocks.Clear();
                 QuetFileTxt(thuMuc, danhSachDuongDan);
 
-                string[] files = Directory.GetFiles( thuMuc, "*.txt", SearchOption.TopDirectoryOnly);
+                string[] files = Directory.GetFiles(thuMuc, "*.txt", SearchOption.TopDirectoryOnly);
 
                 int soFileDaThem = 0;
                 StringBuilder dsFileRong = new StringBuilder();
@@ -288,17 +294,22 @@ namespace WpfApp1
                 for (int i = 0; i < danhSachVanBanDaThem.Count; i++)
                 {
                     Paragraph p = new Paragraph();
-
-                    p.Inlines.Add(new Run( "VĂN BẢN " + (i + 1) + " : " + danhSachTenFile[i]));
-
+                    Run tenFile = new Run(danhSachTenFile[i]);
+                    tenFile.Foreground = Brushes.DodgerBlue;
+                    tenFile.TextDecorations = TextDecorations.Underline;
+                    tenFile.Cursor = Cursors.Hand;
+                    p.Inlines.Add(new Run("VĂN BẢN " + (i + 1) + " : ")); //+danhSachTenFile[i]
+                    if (i < danhSachDuongDan.Count)
+                        tenFile.Tag = danhSachDuongDan[i];
+                    p.Inlines.Add(tenFile);
                     txtVanBan1.Document.Blocks.Add(p);
                 }
 
-                MessageBox.Show( "Đã quét " + soFileDaThem + " văn bản thành công!");
+                MessageBox.Show("Đã quét " + soFileDaThem + " văn bản thành công!");
 
                 if (dsFileRong.Length > 0)
                 {
-                    MessageBox.Show( "Các file TXT đang trống:\n" + dsFileRong);
+                    MessageBox.Show("Các file TXT đang trống:\n" + dsFileRong);
                 }
             }
 
@@ -316,17 +327,21 @@ namespace WpfApp1
 
                     txtVanBan2.Document.Blocks.Clear();
 
-                    txtVanBan2.Document.Blocks.Add( new Paragraph(new Run(noiDung)));
+                    txtVanBan2.Document.Blocks.Add(new Paragraph(new Run(noiDung)));
                 }
             }
         }
         private void QuetFileTxt(string thuMuc, List<string> danhSach)
         {
-            // Lấy các file TXT trong thư mục hiện tại
+            if (!Directory.Exists(thuMuc))
+                return;
+
             try
             {
-                danhSach.AddRange(
-                    Directory.GetFiles(thuMuc, "*.txt"));
+                //danhSach.AddRange(
+                //    Directory.GetFiles(thuMuc, "*.txt"));
+                string[] files = Directory.GetFiles(thuMuc, "*.txt", SearchOption.TopDirectoryOnly);// Lấy các file .txt trong thư mục hiện tại
+                danhSach.AddRange(files);
             }
             catch (UnauthorizedAccessException)
             {
@@ -359,6 +374,31 @@ namespace WpfApp1
                 QuetFileTxt(folder, danhSach);
             }
         }
+        private string timThuMucDanhSach()
+        {
+            string currentDir = AppDomain.CurrentDomain.BaseDirectory;//lấy thư mục build hiện tại làm mốc 
+            DirectoryInfo dir = new DirectoryInfo(currentDir);
+            while (dir != null)
+            {
+                if (dir.GetFiles("*.csproj").Length > 0 || dir.GetFiles("*.sln").Length > 0)//tìm thư mục chứa các file .csproj hoặc .sln
+                    return dir.FullName;//nếu thấy thì trả thư mục hiện tại
+                dir = dir.Parent;//nếu không tìm thấy thì nhảy ra thư mục cha tìm tiếp
+            }
+            return currentDir;
+        }
+        private void moFile_Click(object sender, MouseButtonEventArgs e)
+        {
+            TextPointer viTri = txtVanBan1.GetPositionFromPoint(e.GetPosition(txtVanBan1), true);
+            if (viTri == null)
+                return;
+            if (viTri.Parent is Run r && r.Tag is string duongDanFile)
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(duongDanFile)
+                {
+                    UseShellExecute = true//mở file .txt 
+                });
+            }
+        }
         private void btnLoad1_Click(object sender, RoutedEventArgs e)
         {
             InitializeComponent();
@@ -370,7 +410,7 @@ namespace WpfApp1
             LoadFile(txtVanBan2);
         }
 
-      
+
 
 
     }

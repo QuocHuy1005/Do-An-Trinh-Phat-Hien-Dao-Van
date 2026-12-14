@@ -19,6 +19,8 @@
                            FontSize="15"/>
             </Border>
             <RichTextBox x:Name ="txtVanBan1" Height ="150" 
+                     IsReadOnly="True"
+                     PreviewMouseLeftButtonDown="moFile_Click"
                      AcceptsReturn="True" 
                      VerticalScrollBarVisibility ="Auto"
                          HorizontalScrollBarVisibility="Auto" Background="#1E1E1E" Foreground="White"
@@ -73,7 +75,7 @@
             <StackPanel   Orientation="Horizontal" Margin="13,12,25,0">
                 <Button x:Name="btnLoad1" FontWeight="Bold" Content="Load File 1" Width="76" Height="31" Margin="0,0,10,0" Click="btnLoad1_Click"/>
                 <Button x:Name="btnLoad2" FontWeight="Bold" Content="Load File 2" Width="76" Height="31" Margin="0,0,10,0" Click="btnLoad2_Click"/>
-               
+
             </StackPanel>
 
         </StackPanel>
