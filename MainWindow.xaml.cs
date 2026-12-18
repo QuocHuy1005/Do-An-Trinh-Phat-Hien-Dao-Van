@@ -163,7 +163,6 @@ namespace WpfApp1
 
             tieuDe.Inlines.Add(new Run("VĂN BẢN " + soThuTu + " : ")
             {
-                //FontWeight = FontWeights.Black, Foreground= Brushes.Yellow
 
             });
             rtb.Document.Blocks.Add(tieuDe);
@@ -200,27 +199,6 @@ namespace WpfApp1
 
 
         }
-        private TextPointer LayViTri(RichTextBox rtb, int offset)
-        {
-            TextPointer p = rtb.Document.ContentStart;
-            int dem = 0;
-
-            while (p != null)
-            {
-                if (p.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.Text)
-                {
-                    string run = p.GetTextInRun(LogicalDirection.Forward);
-
-                    if (offset >= dem && offset <= dem + run.Length)
-                    {
-                        return p.GetPositionAtOffset(offset - dem, LogicalDirection.Forward);
-                    }
-                    dem += run.Length;
-                }
-                p = p.GetNextContextPosition(LogicalDirection.Forward);// di chuyen con tro den vi tri tiep theo
-            }
-            return null;
-        }
         private void txtVanBan1_TextChanged(object sender, TextChangedEventArgs e)
         {
             txtDiem.Text = new TextRange(txtVanBan1.Document.ContentStart, txtVanBan1.Document.ContentEnd).Text;
@@ -246,15 +224,6 @@ namespace WpfApp1
             {
                 string thuMucDanhSach = timThuMucDanhSach();
                 string thuMuc = Path.Combine(thuMucDanhSach, "Danh sách văn bản gốc");//gọi hàm tìm thư mục để tìm thư mục danh sách chứa văn bản gốc
-                //string thuMuc = @"C:\DanhSachVanBan";
-
-                //danhSachVanBanDaThem.Clear();
-
-                //List<string> danhSachTenFile= new List<string>();
-                //List<string> danhSachDuongDan = new List<string>();
-
-                //txtVanBan1.Document.Blocks.Clear();
-
                 if (!Directory.Exists(thuMuc))
                 {
                     MessageBox.Show("Thư mục không tồn tại!");
@@ -298,7 +267,7 @@ namespace WpfApp1
                     tenFile.Foreground = Brushes.DodgerBlue;
                     tenFile.TextDecorations = TextDecorations.Underline;
                     tenFile.Cursor = Cursors.Hand;
-                    p.Inlines.Add(new Run("VĂN BẢN " + (i + 1) + " : ")); //+danhSachTenFile[i]
+                    p.Inlines.Add(new Run("VĂN BẢN " + (i + 1) + " : "));
                     if (i < danhSachDuongDan.Count)
                         tenFile.Tag = danhSachDuongDan[i];
                     p.Inlines.Add(tenFile);
@@ -338,8 +307,6 @@ namespace WpfApp1
 
             try
             {
-                //danhSach.AddRange(
-                //    Directory.GetFiles(thuMuc, "*.txt"));
                 string[] files = Directory.GetFiles(thuMuc, "*.txt", SearchOption.TopDirectoryOnly);// Lấy các file .txt trong thư mục hiện tại
                 danhSach.AddRange(files);
             }
@@ -376,12 +343,12 @@ namespace WpfApp1
         }
         private string timThuMucDanhSach()
         {
-            string currentDir = AppDomain.CurrentDomain.BaseDirectory;//lấy thư mục build hiện tại làm mốc 
+            string currentDir = AppDomain.CurrentDomain.BaseDirectory; //lấy thư mục build hiện tại làm mốc 
             DirectoryInfo dir = new DirectoryInfo(currentDir);
             while (dir != null)
             {
-                if (dir.GetFiles("*.csproj").Length > 0 || dir.GetFiles("*.sln").Length > 0)//tìm thư mục chứa các file .csproj hoặc .sln
-                    return dir.FullName;//nếu thấy thì trả thư mục hiện tại
+                if (dir.GetFiles("*.csproj").Length > 0 || dir.GetFiles("*.sln").Length > 0) //tìm thư mục chứa các file .csproj hoặc .sln
+                    return dir.FullName; //nếu thấy thì trả thư mục hiện tại
                 dir = dir.Parent;//nếu không tìm thấy thì nhảy ra thư mục cha tìm tiếp
             }
             return currentDir;
